@@ -50,7 +50,8 @@
   .vbar h3{flex:1;font-size:16px}
   .vbar button,.vbar a{background:var(--card);color:var(--ink);border:1px solid var(--line);
     padding:8px 12px;border-radius:10px;font-size:14px;text-decoration:none;cursor:pointer}
-  #frame{flex:1;width:100%;border:0;background:#000}
+  #frame{width:100%;aspect-ratio:16/9;max-height:calc(100vh - 160px);margin:auto 0;border:0;background:#000}
+  .tag{font-size:11px;background:#ff4d4d;color:#fff;padding:2px 7px;border-radius:6px;margin-left:6px;vertical-align:middle;letter-spacing:0;text-transform:none}
   .vnote{padding:10px 16px;color:var(--muted);font-size:13px;text-align:center}
   footer{max-width:1100px;margin:24px auto;padding:0 20px 30px;color:var(--muted);font-size:12px;line-height:1.5}
 </style>
@@ -73,7 +74,7 @@
     <button id="vclose" aria-label="Cerrar">✕</button>
   </div>
   <iframe id="frame" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
-  <p class="vnote">Si la imagen sale en blanco, el proveedor no permite verla dentro de otra web: pulsa «Abrir en su web».</p>
+  <p class="vnote">Empieza sin sonido: toca el vídeo para activarlo. Si dice que la emisión no está disponible, el canal la ha cortado: pulsa «Abrir en su web».</p>
 </div>
 
 <footer>
@@ -83,6 +84,22 @@
 
 <script>
 const CAMS = [
+  {zona:"Norte", nombre:"Gáldar · Océano Atlántico", desc:"Costa norte en directo 24/7: olas, surfistas y atardeceres. Los días claros se ve Tenerife.",
+   fuente:"YouTube · Cliff House Live", lat:28.155, lon:-15.665, enApp:true,
+   embed:"https://www.youtube.com/embed/live_stream?channel=UC8qCc7sF9hSjP-U0TiaO5Tw&autoplay=1&mute=1&playsinline=1",
+   url:"https://www.youtube.com/channel/UC8qCc7sF9hSjP-U0TiaO5Tw/live"},
+  {zona:"Norte", nombre:"Gáldar · El Frontón", desc:"Otra emisión desde la costa de Gáldar, frente a la ola de El Frontón.",
+   fuente:"YouTube", lat:28.157, lon:-15.668, enApp:true,
+   embed:"https://www.youtube.com/embed/MnOUGzt83ZU?autoplay=1&mute=1&playsinline=1",
+   url:"https://www.youtube.com/watch?v=MnOUGzt83ZU"},
+  {zona:"Toda la isla", nombre:"CanaryLive24", desc:"Canal canario de webcams 24/7 en HD. Muestra la emisión que tenga activa en ese momento.",
+   fuente:"YouTube · CanaryLive24", lat:27.95, lon:-15.60, enApp:true,
+   embed:"https://www.youtube.com/embed/live_stream?channel=UCcNYoFaCVLLGE4LsoP89ZwA&autoplay=1&mute=1&playsinline=1",
+   url:"https://www.youtube.com/channel/UCcNYoFaCVLLGE4LsoP89ZwA/live"},
+  {zona:"Sur", nombre:"Playa del Inglés y dunas", desc:"Cámaras que van cambiando entre Playa del Inglés, las dunas y otras playas del sur.",
+   fuente:"YouTube", lat:27.757, lon:-15.570, enApp:true,
+   embed:"https://www.youtube.com/embed/ksly_2bWGiE?autoplay=1&mute=1&playsinline=1",
+   url:"https://www.youtube.com/watch?v=ksly_2bWGiE"},
   {zona:"Norte", nombre:"Playa Grande · Las Canteras", desc:"Vista de la playa urbana más famosa de Las Palmas de Gran Canaria.",
    fuente:"SkylineWebcams", lat:28.140, lon:-15.437,
    url:"https://www.skylinewebcams.com/webcam/espana/canarias/las-palmas-gran-canaria/playa-grande-las-canteras.html"},
@@ -139,16 +156,17 @@ function renderGrid(){
     const el = document.createElement("article");
     el.className = "card";
     el.innerHTML = `
-      <div class="zone">${c.zona}</div>
+      <div class="zone">${c.zona}${c.enApp?'<span class="tag">▶ En la app</span>':''}</div>
       <h2>${c.nombre}</h2>
       <p class="desc">${c.desc}</p>
       <div class="wx" id="wx${i}">Cargando el tiempo…</div>
       <div class="src">Fuente: ${c.fuente}</div>
-      <div class="row">
-        <a class="btn primary" href="${c.url}" target="_blank" rel="noopener">Ver en directo ↗</a>
-        <button class="btn ghost" data-i="${i}">Visor</button>
+      <div class="row">${c.enApp
+        ? `<button class="btn primary">▶ Ver aquí</button>
+           <a class="btn ghost" href="${c.url}" target="_blank" rel="noopener">YouTube ↗</a>`
+        : `<a class="btn primary" href="${c.url}" target="_blank" rel="noopener">Ver en su web ↗</a>`}
       </div>`;
-    el.querySelector("button").onclick = ()=>openViewer(c);
+    if(c.enApp) el.querySelector("button").onclick = ()=>openViewer(c);
     grid.appendChild(el);
     loadWeather(c, i);
   });
